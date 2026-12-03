@@ -59,3 +59,27 @@ Status: requirements recorded; these optimizations are not yet implemented or va
 The core memory helper now tracks a fixed allocation budget, rejects reservations that exceed the remaining budget, supports releasing a matching reservation, and reports current usage, available capacity, and high-water usage. Unit tests cover limit rejection, release, reset, and high-water tracking.
 
 This is bookkeeping for MonsterCX4-owned allocations only; it is not yet an operating-system-wide RAM monitor, a PS4 guest-memory implementation, or a complete anti-stutter solution. Pool allocators, cache eviction, streaming, pressure-based quality reduction, and long-session stress tests remain future work.
+
+
+## Aggressive memory management (permanent project-wide priority)
+MonsterCX4 will use an actively managed, pressure-aware memory policy across the emulator. "Aggressive" means reclaiming and reusing memory promptly, enforcing budgets, and preventing uncontrolled growth; it does **not** mean consuming all available system RAM or starving Windows and other applications.
+
+Policy and planned implementation:
+- Maintain a configurable OS safety reserve and a hard cap for the emulator's host-side working budget.
+- Recalculate the safe budget from current available physical memory; lower the emulator budget when the host is under pressure and grow it cautiously when headroom returns.
+- Give every subsystem (CPU, GPU, shader/pipeline cache, audio, filesystem, UI, game loader, and save states) an explicit budget and report its usage.
+- Prefer fixed-size/reusable pools and frame-local arenas for frequent short-lived allocations; avoid heap churn in frame-critical paths.
+- Reclaim optional memory in priority order: stale shader/pipeline entries, least-recently-used game assets, thumbnails/covers, and nonessential background buffers.
+- Apply back-pressure to asset loading and background jobs when memory pressure rises; stream large files and assets instead of retaining them all.
+- Use staged pressure levels (normal, warning, critical): trim caches at warning; pause optional work and reduce nonessential buffering at critical; preserve required emulation state.
+- Handle allocation failure safely, emit diagnostics, and avoid continuing with corrupted or partially initialized state.
+- Track working set, committed bytes, allocation failures, high-water marks, cache hit/eviction rates, and frame-time spikes.
+- Add deterministic unit tests plus low-memory, fragmentation, repeated load/unload, and long-session stress tests.
+- Validate every policy on Windows 10/11 x64 and low-memory hardware; compare memory use and frame-time spikes against a baseline.
+
+Current implementation status:
+- Implemented: bounded internal reservation accounting, release of matching reservations, usage/available/high-water counters, and host physical-memory query plus safe-budget calculation code.
+- Validation: the latest CI attempt for the host-budget tests failed due to malformed test-source formatting; corrected test and warning-cleanup commits were pushed, but their new CI runs must pass before this work is marked validated.
+- Not yet implemented: adaptive runtime budget controller, subsystem budgets, reusable pools/arenas, cache eviction, streaming/back-pressure, pressure levels, and stress benchmarks.
+
+This policy is a permanent requirement for every subsequent development version, not a one-off feature.
