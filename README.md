@@ -35,3 +35,21 @@ ctest --test-dir build -C Release --output-on-failure
 ```
 
 A 4 GB RAM target is highly restrictive for PS4 emulation. Actual compatibility and performance require measurement on real hardware.
+
+
+## Memory stability and anti-stutter workstream (project-wide)
+This is a permanent development priority for the 4 GB RAM research target. The goal is to reduce memory-pressure freezes, allocation spikes, and avoidable crashes; it is not a guarantee that every PS4 title can run within 4 GB.
+
+Planned and tracked work:
+- Establish a host-memory budget and configurable safety reserve; never assume all physical RAM is available to the emulator.
+- Track process working set, committed memory, allocation failures, and subsystem memory use.
+- Add bounded allocation pools, reuse buffers, and avoid repeated large allocations in frame-critical paths.
+- Add back-pressure and graceful degradation under pressure (reduce optional caches and background work before disrupting emulation).
+- Implement cache limits, least-recently-used eviction, and explicit cache cleanup.
+- Stream large assets where possible rather than loading everything at once.
+- Detect allocation failures and report actionable diagnostics instead of silently continuing with invalid state.
+- Keep memory-pressure handling coordinated across CPU, GPU, shader/pipeline caches, audio, filesystem, UI, and save-state subsystems.
+- Add stress tests for fragmentation, allocation failure, repeated load/unload, long sessions, and low-memory conditions.
+- Measure frame-time spikes and memory usage before/after each optimization; do not label an optimization successful without test evidence.
+
+Status: requirements recorded; these optimizations are not yet implemented or validated unless separately listed in the implementation status above.
