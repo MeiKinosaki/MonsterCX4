@@ -53,3 +53,9 @@ Planned and tracked work:
 - Measure frame-time spikes and memory usage before/after each optimization; do not label an optimization successful without test evidence.
 
 Status: requirements recorded; these optimizations are not yet implemented or validated unless separately listed in the implementation status above.
+
+
+## Memory manager progress
+The core memory helper now tracks a fixed allocation budget, rejects reservations that exceed the remaining budget, supports releasing a matching reservation, and reports current usage, available capacity, and high-water usage. Unit tests cover limit rejection, release, reset, and high-water tracking.
+
+This is bookkeeping for MonsterCX4-owned allocations only; it is not yet an operating-system-wide RAM monitor, a PS4 guest-memory implementation, or a complete anti-stutter solution. Pool allocators, cache eviction, streaming, pressure-based quality reduction, and long-session stress tests remain future work.
