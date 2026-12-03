@@ -1,5 +1,5 @@
 #include "monster/platform/cpu_info.h"
-#include "monster/memory/memory_manager.h"
+#include "monster/memory/memory_manager.h"\n#include "monster/memory/host_memory.h"
 #include <iostream>
 
 int main() {
