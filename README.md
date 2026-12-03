@@ -83,3 +83,13 @@ Current implementation status:
 - Not yet implemented: adaptive runtime budget controller, subsystem budgets, reusable pools/arenas, cache eviction, streaming/back-pressure, pressure levels, and stress benchmarks.
 
 This policy is a permanent requirement for every subsequent development version, not a one-off feature.
+
+
+## Memory pressure controller — initial implementation
+Added a deterministic pressure policy with three states:
+- Normal: keep optional cache trimming and background-load pausing disabled.
+- Warning: request optional-cache trimming.
+- Critical: request cache trimming and pause background loading.
+- Invalid host-memory telemetry is treated as Critical (fail-safe).
+
+The controller calculates the safe host-side budget using the configured OS reserve and hard cap. It currently produces policy decisions only: cache owners and background-loading systems are not yet wired to execute those actions. Automated tests for all states have been added and are awaiting the latest GitHub Actions result.
