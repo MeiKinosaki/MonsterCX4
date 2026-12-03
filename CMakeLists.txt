@@ -19,7 +19,7 @@ endif()
 
 if(MONSTERCX4_BUILD_TESTS)
     enable_testing()
-    add_executable(monstercx4_tests tests/core_tests.cpp src/memory/memory_manager.cpp src/memory/host_memory.cpp)
+    add_executable(monstercx4_tests tests/core_tests.cpp src/memory/memory_manager.cpp src/memory/host_memory.cpp src/memory/memory_pressure.cpp)
     target_include_directories(monstercx4_tests PRIVATE include)
     target_compile_features(monstercx4_tests PRIVATE cxx_std_17)
     add_test(NAME core_tests COMMAND monstercx4_tests)
