@@ -10,7 +10,7 @@ MemoryManager::MemoryManager(std::size_t limit_bytes) : limit_bytes_(limit_bytes
 bool MemoryManager::reserve(std::size_t bytes) {
     if (bytes > available()) return false;
     try {
-        reservations_.emplace_back(bytes, 0);
+        reservations_.emplace_back(bytes, static_cast<unsigned char>(0));
     } catch (const std::bad_alloc&) {
         return false;
     } catch (const std::length_error&) {
