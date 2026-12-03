@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(MonsterCX4 VERSION 0.1.0 LANGUAGES CXX)
 
+set(CMAKE_CXX_EXTENSIONS OFF)
+
 option(MONSTERCX4_BUILD_TESTS "Build MonsterCX4 tests" ON)
 
 add_executable(MonsterCX4
