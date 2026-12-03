@@ -1,5 +1,6 @@
 #include "monster/memory/memory_manager.h"
 #include <algorithm>
+#include <iterator>
 #include <new>
 #include <stdexcept>
 
